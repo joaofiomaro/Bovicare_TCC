@@ -45,6 +45,6 @@ class WeighingFirestoreDataSource with FirestoreErrorHandler {
             'weightKg':  model.weightKg,
             'updatedAt': FieldValue.serverTimestamp(),
           });
-        await batch.commit();
+        await queueWrite(batch.commit());
       });
 }

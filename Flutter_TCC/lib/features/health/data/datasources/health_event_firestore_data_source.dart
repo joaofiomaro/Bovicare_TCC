@@ -41,7 +41,7 @@ class HealthEventFirestoreDataSource with FirestoreErrorHandler {
       });
 
   Future<void> add(HealthEvent event) => guardFirestore(
-        () => _collection.doc(event.id).set(_withTimestamps(event)),
+        () => queueWrite(_collection.doc(event.id).set(_withTimestamps(event))),
       );
 
   Future<void> registerPregnancy({
@@ -56,7 +56,7 @@ class HealthEventFirestoreDataSource with FirestoreErrorHandler {
             'pregnancyDateIso': coverageDate.toIso8601String(),
             'updatedAt':        FieldValue.serverTimestamp(),
           });
-        await batch.commit();
+        await queueWrite(batch.commit());
       });
 
   Future<void> registerBirth({
@@ -75,7 +75,7 @@ class HealthEventFirestoreDataSource with FirestoreErrorHandler {
             'updatedAt': FieldValue.serverTimestamp(),
           });
         }
-        await batch.commit();
+        await queueWrite(batch.commit());
       });
 
   /// Perda gestacional deixa o animal em "Alerta" para acompanhamento.
@@ -84,7 +84,7 @@ class HealthEventFirestoreDataSource with FirestoreErrorHandler {
         final batch = _firestore.batch()
           ..set(_collection.doc(event.id), _withTimestamps(event))
           ..update(_animalsCol.doc(event.animalId), _endPregnancy('attention'));
-        await batch.commit();
+        await queueWrite(batch.commit());
       });
 
   // ---------------------------------------------------------------------------

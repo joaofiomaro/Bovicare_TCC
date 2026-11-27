@@ -19,7 +19,7 @@ class ServiceCallFirestoreDataSource with FirestoreErrorHandler {
   Future<ServiceCallModel> create(ServiceCallModel model) =>
       guardFirestore(() async {
         final ref = _collection.doc(model.id);
-        await ref.set(model.toFirestore());
+        await queueWrite(ref.set(model.toFirestore()));
         return model;
       });
 
@@ -109,19 +109,19 @@ class ServiceCallFirestoreDataSource with FirestoreErrorHandler {
     String? resolution,
   }) =>
       guardFirestore(() async {
-        await _collection.doc(callId).update({
+        await queueWrite(_collection.doc(callId).update({
           'status': status.name,
           if (scheduledDate != null)
             'scheduledDateIso': scheduledDate.toIso8601String(),
           if (resolution != null) 'resolution': resolution,
           if (status == ServiceStatus.completed)
             'completedAtIso': DateTime.now().toIso8601String(),
-        });
+        }));
       });
 
   Future<void> cancel(String callId) => guardFirestore(() async {
-        await _collection.doc(callId).update({
+        await queueWrite(_collection.doc(callId).update({
           'status': ServiceStatus.cancelled.name,
-        });
+        }));
       });
 }

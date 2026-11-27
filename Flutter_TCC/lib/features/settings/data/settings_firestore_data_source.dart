@@ -30,10 +30,10 @@ class SettingsFirestoreDataSource with FirestoreErrorHandler {
       });
 
   Future<void> saveAlerts(AlertSettings settings) => guardFirestore(
-        () => _doc('alerts').set({
+        () => queueWrite(_doc('alerts').set({
           ...settings.toMap(),
           'updatedAt': FieldValue.serverTimestamp(),
-        }),
+        })),
       );
 
   Future<ConsentSettings> getConsents() => guardFirestore(() async {
@@ -42,9 +42,9 @@ class SettingsFirestoreDataSource with FirestoreErrorHandler {
       });
 
   Future<void> saveConsents(ConsentSettings consents) => guardFirestore(
-        () => _doc('consents').set({
+        () => queueWrite(_doc('consents').set({
           ...consents.toMap(),
           'updatedAt': FieldValue.serverTimestamp(),
-        }),
+        })),
       );
 }

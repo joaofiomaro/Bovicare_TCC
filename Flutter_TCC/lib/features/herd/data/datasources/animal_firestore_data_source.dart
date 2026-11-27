@@ -32,22 +32,22 @@ class AnimalFirestoreDataSource with FirestoreErrorHandler {
 
   Future<void> save(AnimalModel model) => guardFirestore(() async {
         final ref = _collection.doc(model.id);
-        final exists = (await ref.get()).exists;
+        final exists = await docExists(ref);
         final data = model.toFirestore();
         if (exists) {
-          await ref
-              .update({...data, 'updatedAt': FieldValue.serverTimestamp()});
+          await queueWrite(ref
+              .update({...data, 'updatedAt': FieldValue.serverTimestamp()}));
         } else {
-          await ref.set({
+          await queueWrite(ref.set({
             ...data,
             'createdAt': FieldValue.serverTimestamp(),
             'updatedAt': FieldValue.serverTimestamp(),
-          });
+          }));
         }
       });
 
   Future<void> delete(String id) =>
-      guardFirestore(() => _collection.doc(id).delete());
+      guardFirestore(() => queueWrite(_collection.doc(id).delete()));
 
   /// Registra óbito de [animalIds] num único batch (atômico).
   Future<void> recordDeath({
@@ -67,7 +67,7 @@ class AnimalFirestoreDataSource with FirestoreErrorHandler {
             'updatedAt':   FieldValue.serverTimestamp(),
           });
         }
-        await batch.commit();
+        await queueWrite(batch.commit());
       });
 
 }

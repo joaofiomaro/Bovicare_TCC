@@ -26,12 +26,12 @@ class VetFirestoreDataSource with FirestoreErrorHandler {
       });
 
   Future<void> save(VetModel model) => guardFirestore(
-        () => _collection.doc(model.id).set({
+        () => queueWrite(_collection.doc(model.id).set({
           ...model.toFirestore(),
           'updatedAt': FieldValue.serverTimestamp(),
-        }),
+        })),
       );
 
   Future<void> delete(String id) =>
-      guardFirestore(() => _collection.doc(id).delete());
+      guardFirestore(() => queueWrite(_collection.doc(id).delete()));
 }

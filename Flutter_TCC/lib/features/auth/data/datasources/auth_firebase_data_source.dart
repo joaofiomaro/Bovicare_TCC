@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../../core/errors/failures.dart';
+import '../../../../core/errors/firestore_error_mapper.dart';
 import '../../../service_call/data/service_call_anonymization.dart';
 import '../../../settings/data/settings_firestore_data_source.dart';
 import '../models/user_model.dart';
@@ -135,11 +136,11 @@ class AuthFirebaseDataSource {
   /// de manter o valor antigo.
   Future<void> updateProfile(UserModel updated) async {
     try {
-      await _userDoc(updated.id).update({
+      await queueWrite(_userDoc(updated.id).update({
         'name':      updated.name,
         'farmName':  updated.farmName ?? FieldValue.delete(),
         'updatedAt': FieldValue.serverTimestamp(),
-      });
+      }));
     } on FirebaseException {
       throw const ServerFailure('Não foi possível salvar o perfil.');
     }
