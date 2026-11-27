@@ -51,15 +51,16 @@ class DashboardFirestoreDataSource with FirestoreErrorHandler {
           return status == 'sick' || status == 'attention';
         }).length;
 
-        // Próximas vacinações continua via aggregation (não baixa documentos).
+        // Consulta comum, NÃO `.count()`: agregações só rodam no servidor e
+        // falham sem internet (derrubando o dashboard inteiro). A consulta
+        // comum cai no cache local quando o app está offline.
         final upcomingSnap = await _vaccinationsCol
             .where('nextDoseDateIso',
                 isGreaterThanOrEqualTo: now.toIso8601String())
             .where('nextDoseDateIso',
                 isLessThanOrEqualTo: in30Days.toIso8601String())
-            .count()
             .get();
-        final upcoming = upcomingSnap.count ?? 0;
+        final upcoming = upcomingSnap.size;
 
         return DashboardStats(
           totalAnimals:         total,
