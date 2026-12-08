@@ -53,6 +53,7 @@ class _VetsListScreenState extends ConsumerState<VetsListScreen> {
       orElse: () => 0,
     );
     final usingFallback = location.valueOrNull?.isFallback ?? false;
+    final availableLabel = availableCount == 1 ? 'disponível' : 'disponíveis';
 
     return ScreenTutorial(
       guide: Guides.vetsList,
@@ -63,8 +64,8 @@ class _VetsListScreenState extends ConsumerState<VetsListScreen> {
               title:    'Veterinários',
               subtitle: vets.maybeWhen(
                 data: (_) => usingFallback
-                    ? '$availableCount disponíveis na região de referência'
-                    : '$availableCount disponíveis perto de você',
+                    ? '$availableCount $availableLabel na região de referência'
+                    : '$availableCount $availableLabel perto de você',
                 orElse: () => null,
               ),
               actions: [
